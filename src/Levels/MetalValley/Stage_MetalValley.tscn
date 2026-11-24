@@ -2055,7 +2055,7 @@ section = "Metal Valley"
 [connection signal="open" from="Objects/Door2" to="Music Player" method="play_alternate_stage_music"]
 [connection signal="body_entered" from="Objects/SpikePlane/area2D" to="Objects/SpikePlane/area2D" method="_on_area2D_body_entered"]
 [connection signal="body_exited" from="Objects/SpikePlane/area2D" to="Objects/SpikePlane/area2D" method="_on_area2D_body_exited"]
-[connection signal="death" from="Enemies/GiantMechaniloid" to="Objects/BossDoor1" method="_on_Unlock_and_able_to_explode"]
+[connection signal="zero_health" from="Enemies/GiantMechaniloid" to="Objects/BossDoor1" method="_on_Unlock_and_able_to_explode"]
 
 [editable path="Scenery/metalvalley_full"]
 [editable path="Objects/Flamable3"]
