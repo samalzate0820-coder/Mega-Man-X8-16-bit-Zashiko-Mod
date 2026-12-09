@@ -631,6 +631,11 @@ func _replace_incompatible_material(node: Node) -> void:
 		_replaced += 1
 		diag("replaced Zero player sprite (Beta/X8) by script identity with UWP canvas shader")
 		return
+	if _is_player_sprite(node, "res://X_mod/UltimateX/Player/UltimateX.gd"):
+		material.shader = _character_shader
+		_replaced += 1
+		diag("replaced Ultimate X player sprite by script identity with UWP canvas shader")
+		return
 	if _is_player_sprite(node, "res://src/Actors/Player/X/PlayerX.gd"):
 		material.shader = _charge_shader
 		_replaced += 1
