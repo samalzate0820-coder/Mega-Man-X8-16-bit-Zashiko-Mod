@@ -33,6 +33,20 @@ func _ready() -> void:
 	set_process(true)
 
 func _process(_delta: float) -> void:
+	# The original Charge ability toggles Particles2D.visible directly. Keep the
+	# CPU atlas replacement in sync with that visibility so it appears only
+	# while X is charging; the GPU emitter itself is hidden on UWP.
+	for key in _charge_animations.keys():
+		var charge_animation = _charge_animations[key]
+		if not is_instance_valid(charge_animation):
+			_charge_animations.erase(key)
+			continue
+		var charge_source = charge_animation.get("source")
+		if not is_instance_valid(charge_source):
+			charge_animation.queue_free()
+			_charge_animations.erase(key)
+			continue
+		charge_animation.set_active(charge_source.visible)
 	for index in range(_sprite_particle_bridges.size() - 1, -1, -1):
 		var sprite_bridge: Dictionary = _sprite_particle_bridges[index]
 		var sprite_gpu = sprite_bridge.gpu
@@ -209,6 +223,8 @@ func _create_fallback_shaders() -> void:
 	uniform vec4 R_CrystalColor2 : hint_color = vec4(0.0);
 	uniform vec4 CrystalColor3 : hint_color = vec4(0.0);
 	uniform vec4 R_CrystalColor3 : hint_color = vec4(0.0);
+	uniform vec4 CrystalColor4 : hint_color = vec4(0.0);
+	uniform vec4 R_CrystalColor4 : hint_color = vec4(0.0);
 	uniform vec4 OutlineColor : hint_color = vec4(0.0);
 	uniform vec4 R_OutlineColor : hint_color = vec4(0.0);
 	uniform vec4 GreenColor1 : hint_color = vec4(0.0);
@@ -274,6 +290,7 @@ func _create_fallback_shaders() -> void:
 		if (same_color(source, CrystalColor1.rgb)) { return R_CrystalColor1.rgb; }
 		if (same_color(source, CrystalColor2.rgb)) { return R_CrystalColor2.rgb; }
 		if (same_color(source, CrystalColor3.rgb)) { return R_CrystalColor3.rgb; }
+		if (same_color(source, CrystalColor4.rgb)) { return R_CrystalColor4.rgb; }
 		if (same_color(source, OutlineColor.rgb)) { return R_OutlineColor.rgb; }
 		if (same_color(source, GreenColor1.rgb)) { return R_GreenColor1.rgb; }
 		if (same_color(source, GreenColor2.rgb)) { return R_GreenColor2.rgb; }
@@ -623,6 +640,15 @@ func _replace_incompatible_material(node: Node) -> void:
 		material.shader = _character_shader
 		_replaced += 1
 		diag("replaced Zero visual shader material=%s shader=%s" % [material_path, original_shader_path])
+		return
+
+	if material_path == "res://X_mod/UltimateX/Sprites/x_ultimate_material.tres" or original_shader_path == "res://X_mod/UltimateX/Sprites/x_ultimate_shader.tres":
+		# Ultimate X uses a VisualShader with a global function and out parameter,
+		# which the Xbox ANGLE backend cannot compile reliably. Reuse the
+		# equivalent UWP-safe character palette shader instead.
+		material.shader = _character_shader
+		_replaced += 1
+		diag("replaced Ultimate X VisualShader with UWP canvas shader")
 		return
 
 	match original_shader_path:
