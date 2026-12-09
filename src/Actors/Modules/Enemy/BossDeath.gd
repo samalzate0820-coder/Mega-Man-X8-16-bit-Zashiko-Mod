@@ -71,6 +71,10 @@ func _physics_process(_delta: float) -> void :
 			GameManager.unpause(character.name + name)
 			smoke.emitting = true
 			explosions.emitting = true
+			# BossDeath overrides EnemyDeath._Setup, so explicitly start the
+			# UWP CPU sprite sequence when its GPU explosion emitter is enabled.
+			if UWPCompatibility.is_active():
+				UWPCompatibility.spawn_enemy_death_effect(explosions)
 			$audioStreamPlayer2D.play()
 			freeze_over = true
 			tempo = 1
