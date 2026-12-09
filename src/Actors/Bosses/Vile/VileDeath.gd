@@ -6,6 +6,10 @@ func _Setup():
 		audioplayer.play()
 	Event.emit_signal("enemy_kill",character)
 	explosions.emitting = true
+	# This boss overrides EnemyDeath._Setup, so start the UWP sprite-sheet
+	# explosion fallback explicitly after enabling the original emitter.
+	if UWPCompatibility.is_active():
+		UWPCompatibility.spawn_enemy_death_effect(explosions)
 	sprite.play("defeat_fall")
 	force_move
 	#sprite.playing = false
